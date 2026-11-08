@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block titulo %}Comparativa Cara a Cara (Tale of the Tape){% endblock %}
+
+{% block contenido %}
+    <section class="seccion-hero">
+        <h1 class="titulo-principal">Comparador de Peleadores (Tale of the Tape)</h1>
+        <p class="subtitulo">Selecciona dos luchadores para comparar sus números físicos, golpeo y estadísticas de derribos cara a cara.</p>
+    </section>
+
+    <!-- Selector de Peleadores para la Comparativa -->
+    <section class="tarjeta seccion-seleccion-comparar">
+        <form method="GET" action="{{ url_for('comparar_peleadores') }}" class="formulario-comparacion">
+            <div class="columna-selector">
+                <label for="p1">Primer Peleador (Esquina Roja):</label>
+                <select id="p1" name="p1" required>
+                    <option value="">-- Elige el primer peleador --</option>
+                    {% for p in lista_peleadores %}
+                        <option value="{{ p.id }}" {% if id_p1|string == p.id|string %}selected{% endif %}>
+                            {{ p.nombre }} {% if p.categoria_peso %}({{ p.categoria_peso }}){% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="separador-vs">VS</div>
+
+            <div class="columna-selector">
+                <label for="p2">Segundo Peleador (Esquina Azul):</label>
+                <select id="p2" name="p2" required>
+                    <option value="">-- Elige el segundo peleador --</option>
+                    {% for p in lista_peleadores %}
+                        <option value="{{ p.id }}" {% if id_p2|string == p.id|string %}selected{% endif %}>
+                            {{ p.nombre }} {% if p.categoria_peso %}({{ p.categoria_peso }}){% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="fila-boton-comparar">
+                <button type="submit" class="boton boton-primario">Comparar Peleadores</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Tabla Comparativa Cara a Cara -->
+    {% if peleador1 and peleador2 %}
+        <section class="tarjeta contenedor-tabla-comparativa">
+            <table class="tabla-comparativa">
+                <thead>
+                    <tr>
+                        <th class="esquina-roja">
+                            <span class="insignia-esquina roja">Esquina Roja</span>
+                            <div class="nombre-comparado">{{ peleador1.nombre }}</div>
+                            <span class="categoria-comparada">{{ peleador1.categoria_peso or "Sin categoría" }}</span>
+                        </th>
+                        <th class="columna-metrica">Estadística</th>
+                        <th class="esquina-azul">
+                            <span class="insignia-esquina azul">Esquina Azul</span>
+                            <div class="nombre-comparado">{{ peleador2.nombre }}</div>
+                            <span class="categoria-comparada">{{ peleador2.categoria_peso or "Sin categoría" }}</span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Récord -->
+                    <tr class="fila-resaltada">
+                        <td class="valor-peleador valor-rojo">
+                            <strong>{{ peleador1.victorias or 0 }} - {{ peleador1.derrotas or 0 }} - {{ peleador1.empates or 0 }}</strong>
+                        </td>
+                        <td class="nombre-estadistica">Récord (V - D - E)</td>
+                        <td class="valor-peleador valor-azul">
+                            <strong>{{ peleador2.victorias or 0 }} - {{ peleador2.derrotas or 0 }} - {{ peleador2.empates or 0 }}</strong>
+                        </td>
+                    </tr>
+
+                    <!-- Medidas Físicas -->
+                    <tr>
+                        <td class="valor-peleador">{{ peleador1.altura_cm ~ ' cm' if peleador1.altura_cm else 'N/D' }}</td>
+                        <td class="nombre-estadistica">Altura</td>
+                        <td class="valor-peleador">{{ peleador2.altura_cm ~ ' cm' if peleador2.altura_cm else 'N/D' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="valor-peleador">{{ peleador1.peso_kg ~ ' kg' if peleador1.peso_kg else 'N/D' }}</td>
+                        <td class="nombre-estadistica">Peso</td>
+                        <td class="valor-peleador">{{ peleador2.peso_kg ~ ' kg' if peleador2.peso_kg else 'N/D' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="valor-peleador">{{ peleador1.alcance_cm ~ ' cm' if peleador1.alcance_cm else 'N/D' }}</td>
+                        <td class="nombre-estadistica">Alcance</td>
+                        <td class="valor-peleador">{{ peleador2.alcance_cm ~ ' cm' if peleador2.alcance_cm else 'N/D' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="valor-peleador">{{ peleador1.guardia or 'N/D' }}</td>
+                        <td class="nombre-estadistica">Guardia</td>
+                        <td class="valor-peleador">{{ peleador2.guardia or 'N/D' }}</td>
+                    </tr>
+
+                    <!-- Golpeo -->
+                    <tr class="seccion-tabla"><td colspan="3">Métricas de Golpeo (Striking)</td></tr>
+                    <tr>
+                        <td class="valor-peleador">{{ peleador1.golpes_por_minuto if peleador1.golpes_por_minuto is not none else '0.00' }}</td>
+                        <td class="nombre-estadistica">Golpes Conectados / Min</td>
+                        <td class="valor-peleador">{{ peleador2.golpes_por_minuto if peleador2.golpes_por_minuto is not none else '0.00' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="valor-peleador">{{ (peleador1.precision_golpeo ~ '%') if peleador1.precision_golpeo is not none else '0%' }}</td>
+                        <td class="nombre-estadistica">Precisión de Golpeo</td>
+                        <td class="valor-peleador">{{ (peleador2.precision_golpeo ~ '%') if peleador2.precision_golpeo is not none else '0%' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="valor-peleador">{{ peleador1.golpes_absorbidos_por_minuto if peleador1.golpes_absorbidos_por_minuto is not none else '0.00' }}</td>
+                        <td class="nombre-estadistica">Golpes Absorbidos / Min</td>
+                        <td class="valor-peleador">{{ peleador2.golpes_absorbidos_por_minuto if peleador2.golpes_absorbidos_por_minuto is not none else '0.00' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="valor-peleador">{{ (peleador1.defensa_golpeo ~ '%') if peleador1.defensa_golpeo is not none else '0%' }}</td>
+                        <td class="nombre-estadistica">Defensa de Golpeo</td>
+                        <td class="valor-peleador">{{ (peleador2.defensa_golpeo ~ '%') if peleador2.defensa_golpeo is not none else '0%' }}</td>
+                    </tr>
+
+                    <!-- Derribos y Lucha -->
+                    <tr class="seccion-tabla"><td colspan="3">Métricas de Lucha y Derribos (Grappling)</td></tr>
+                    <tr>
+                        <td class="valor-peleador">{{ peleador1.promedio_derribos if peleador1.promedio_derribos is not none else '0.00' }}</td>
+                        <td class="nombre-estadistica">Promedio Derribos / 15 min</td>
+                        <td class="valor-peleador">{{ peleador2.promedio_derribos if peleador2.promedio_derribos is not none else '0.00' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="valor-peleador">{{ (peleador1.precision_derribos ~ '%') if peleador1.precision_derribos is not none else '0%' }}</td>
+                        <td class="nombre-estadistica">Precisión de Derribo</td>
+                        <td class="valor-peleador">{{ (peleador2.precision_derribos ~ '%') if peleador2.precision_derribos is not none else '0%' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="valor-peleador">{{ (peleador1.defensa_derribos ~ '%') if peleador1.defensa_derribos is not none else '0%' }}</td>
+                        <td class="nombre-estadistica">Defensa de Derribo</td>
+                        <td class="valor-peleador">{{ (peleador2.defensa_derribos ~ '%') if peleador2.defensa_derribos is not none else '0%' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="valor-peleador">{{ peleador1.promedio_sumisiones if peleador1.promedio_sumisiones is not none else '0.00' }}</td>
+                        <td class="nombre-estadistica">Promedio Sumisiones / 15 min</td>
+                        <td class="valor-peleador">{{ peleador2.promedio_sumisiones if peleador2.promedio_sumisiones is not none else '0.00' }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    {% elif id_p1 or id_p2 %}
+        <div class="tarjeta estado-vacio">
+            <p>Debes seleccionar a dos peleadores válidos en los desplegables superiores para poder ver la comparativa.</p>
+        </div>
+    {% endif %}
+
+{% endblock %}

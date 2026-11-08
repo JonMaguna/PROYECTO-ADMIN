@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ peleador.nombre if peleador else 'Peleador no encontrado' }}{% endblock %}
+
+{% block contenido %}
+    <div class="navegacion-retorno">
+        <a href="{{ url_for('inicio') }}" class="enlace-volver">&larr; Volver al listado de peleadores</a>
+    </div>
+
+    {% if peleador %}
+        <!-- Encabezado de la Ficha del Peleador -->
+        <article class="ficha-peleador">
+            <header class="encabezado-ficha">
+                <div class="etiqueta-categoria destacada">{{ peleador.categoria_peso or "Categoría no asignada" }}</div>
+                <h1 class="nombre-principal">{{ peleador.nombre }}</h1>
+                <p class="datos-cabecera">
+                    {% if peleador.guardia %}<span><strong>Guardia:</strong> {{ peleador.guardia }}</span>{% endif %}
+                    {% if peleador.fecha_nacimiento %}<span><strong>Nacimiento:</strong> {{ peleador.fecha_nacimiento }}</span>{% endif %}
+                </p>
+
+                <!-- Bloque de Récord Oficial -->
+                <div class="bloque-record-grande">
+                    <div class="item-record victorias">
+                        <span class="cifra">{{ peleador.victorias if peleador.victorias is not none else 0 }}</span>
+                        <span class="rotulo">Victorias</span>
+                    </div>
+                    <div class="separador-grande">-</div>
+                    <div class="item-record derrotas">
+                        <span class="cifra">{{ peleador.derrotas if peleador.derrotas is not none else 0 }}</span>
+                        <span class="rotulo">Derrotas</span>
+                    </div>
+                    <div class="separador-grande">-</div>
+                    <div class="item-record empates">
+                        <span class="cifra">{{ peleador.empates if peleador.empates is not none else 0 }}</span>
+                        <span class="rotulo">Empates</span>
+                    </div>
+                </div>
+
+                <div class="accion-comparar-ficha">
+                    <a href="{{ url_for('comparar_peleadores', p1=peleador.id) }}" class="boton boton-primario">
+                        Comparar con otro peleador &raquo;
+                    </a>
+                </div>
+            </header>
+
+            <!-- Columnas de Estadísticas Detalladas -->
+            <div class="paneles-estadisticas">
+
+                <!-- Panel 1: Medidas Físicas -->
+                <section class="tarjeta panel-metrica">
+                    <h2 class="titulo-seccion-metrica">Medidas Físicas</h2>
+                    <div class="lista-metricas">
+                        <div class="fila-metrica">
+                            <span class="nombre-metrica">Altura</span>
+                            <span class="valor-metrica">{{ peleador.altura_cm ~ ' cm' if peleador.altura_cm else 'N/D' }}</span>
+                        </div>
+                        <div class="fila-metrica">
+                            <span class="nombre-metrica">Peso</span>
+                            <span class="valor-metrica">{{ peleador.peso_kg ~ ' kg' if peleador.peso_kg else 'N/D' }}</span>
+                        </div>
+                        <div class="fila-metrica">
+                            <span class="nombre-metrica">Alcance de brazos</span>
+                            <span class="valor-metrica">{{ peleador.alcance_cm ~ ' cm' if peleador.alcance_cm else 'N/D' }}</span>
+                        </div>
+                        <div class="fila-metrica">
+                            <span class="nombre-metrica">Estilo de Guardia</span>
+                            <span class="valor-metrica">{{ peleador.guardia or 'N/D' }}</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Panel 2: Golpeo -->
+                <section class="tarjeta panel-metrica">
+                    <h2 class="titulo-seccion-metrica">Métricas de Golpeo (Striking)</h2>
+                    <div class="lista-metricas">
+                        <div class="fila-metrica">
+                            <span class="nombre-metrica">Golpes conectados por minuto</span>
+                            <span class="valor-metrica">{{ peleador.golpes_por_minuto if peleador.golpes_por_minuto is not none else '0.00' }}</span>
+                        </div>
+                        <div class="fila-metrica">
+                            <span class="nombre-metrica">Precisión de golpeo</span>
+                            <span class="valor-metrica">{{ peleador.precision_golpeo ~ '%' if peleador.precision_golpeo is not none else '0%' }}</span>
+                        </div>
+                        <div class="fila-metrica">
+                            <span class="nombre-metrica">Golpes absorbidos por minuto</span>
+                            <span class="valor-metrica">{{ peleador.golpes_absorbidos_por_minuto if peleador.golpes_absorbidos_por_minuto is not none else '0.00' }}</span>
+                        </div>
+                        <div class="fila-metrica">
+                            <span class="nombre-metrica">Defensa de golpes rivales</span>
+                            <span class="valor-metrica">{{ peleador.defensa_golpeo ~ '%' if peleador.defensa_golpeo is not none else '0%' }}</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Panel 3: Agarre y Derribos  -->
+                <section class="tarjeta panel-metrica">
+                    <h2 class="titulo-seccion-metrica">Métricas de Derribos y Lucha (Grappling)</h2>
+                    <div class="lista-metricas">
+                        <div class="fila-metrica">
+                            <span class="nombre-metrica">Promedio de derribos (por 15 min)</span>
+                            <span class="valor-metrica">{{ peleador.promedio_derribos if peleador.promedio_derribos is not none else '0.00' }}</span>
+                        </div>
+                        <div class="fila-metrica">
+                            <span class="nombre-metrica">Precisión en intentos de derribo</span>
+                            <span class="valor-metrica">{{ peleador.precision_derribos ~ '%' if peleador.precision_derribos is not none else '0%' }}</span>
+                        </div>
+                        <div class="fila-metrica">
+                            <span class="nombre-metrica">Defensa frente a derribos</span>
+                            <span class="valor-metrica">{{ peleador.defensa_derribos ~ '%' if peleador.defensa_derribos is not none else '0%' }}</span>
+                        </div>
+                        <div class="fila-metrica">
+                            <span class="nombre-metrica">Promedio de intentos de sumisión</span>
+                            <span class="valor-metrica">{{ peleador.promedio_sumisiones if peleador.promedio_sumisiones is not none else '0.00' }}</span>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </article>
+
+    {% else %}
+        <div class="tarjeta estado-vacio">
+            <h2>Peleador no encontrado</h2>
+            <p>No se encontró ninguna ficha con el identificador solicitado.</p>
+            <a href="{{ url_for('inicio') }}" class="boton boton-primario">Volver al catálogo</a>
+        </div>
+    {% endif %}
+
+{% endblock %}

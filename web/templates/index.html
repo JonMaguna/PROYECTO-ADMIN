@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block titulo %}Explorador de Peleadores{% endblock %}
+
+{% block contenido %}
+    <!-- Encabezado de la página -->
+    <section class="seccion-hero">
+        <h1 class="titulo-principal">Base de Datos de Peleadores UFC</h1>
+        <p class="subtitulo">Explora las estadísticas oficiales, récords históricos y métricas de rendimiento en el octágono.</p>
+    </section>
+
+    <!-- Formulario de Búsqueda y Filtros -->
+    <section class="tarjeta seccion-filtros">
+        <form method="GET" action="{{ url_for('inicio') }}" class="formulario-busqueda">
+            <div class="campo-formulario">
+                <label for="busqueda">Nombre del peleador:</label>
+                <input
+                    type="text"
+                    id="busqueda"
+                    name="busqueda"
+                    placeholder="Ej. McGregor, Khabib, Jones..."
+                    value="{{ termino_busqueda }}"
+                >
+            </div>
+
+            <div class="campo-formulario">
+                <label for="categoria">Categoría de peso:</label>
+                <select id="categoria" name="categoria">
+                    <option value="">Todas las categorías</option>
+                    {% for cat in categorias %}
+                        <option value="{{ cat }}" {% if cat == categoria_seleccionada %}selected{% endif %}>
+                            {{ cat }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="acciones-formulario">
+                <button type="submit" class="boton boton-primario">Buscar</button>
+                {% if termino_busqueda or categoria_seleccionada %}
+                    <a href="{{ url_for('inicio') }}" class="boton boton-secundario">Limpiar filtros</a>
+                {% endif %}
+            </div>
+        </form>
+    </section>
+
+    <!-- Resumen de Resultados -->
+    <div class="barra-info-resultados">
+        <span>Mostrando <strong>{{ peleadores|length }}</strong> de <strong>{{ total_peleadores }}</strong> peleadores encontrados</span>
+        {% if total_paginas > 1 %}
+            <span class="info-paginacion">Página {{ pagina }} de {{ total_paginas }}</span>
+        {% endif %}
+    </div>
+
+    <!-- Cuadrícula de Peleadores -->
+    {% if peleadores %}
+        <div class="cuadricula-peleadores">
+            {% for peleador in peleadores %}
+                <article class="tarjeta-peleador">
+                    <div class="cabecera-tarjeta">
+                        <span class="etiqueta-categoria">{{ peleador.categoria_peso or "Sin categoría" }}</span>
+                        <h2 class="nombre-peleador">{{ peleador.nombre }}</h2>
+                    </div>
+
+                    <div class="record-peleador">
+                        <div class="caja-record">
+                            <span class="numero-record victorias">{{ peleador.victorias if peleador.victorias is not none else 0 }}</span>
+                            <span class="texto-record">Victorias</span>
+                        </div>
+                        <div class="separador-record">-</div>
+                        <div class="caja-record">
+                            <span class="numero-record derrotas">{{ peleador.derrotas if peleador.derrotas is not none else 0 }}</span>
+                            <span class="texto-record">Derrotas</span>
+                        </div>
+                        <div class="separador-record">-</div>
+                        <div class="caja-record">
+                            <span class="numero-record empates">{{ peleador.empates if peleador.empates is not none else 0 }}</span>
+                            <span class="texto-record">Empates</span>
+                        </div>
+                    </div>
+
+                    <ul class="datos-rapidos">
+                        <li>
+                            <span class="etiqueta-dato">Altura:</span>
+                            <span class="valor-dato">{{ peleador.altura_cm ~ ' cm' if peleador.altura_cm else 'No disponible' }}</span>
+                        </li>
+                        <li>
+                            <span class="etiqueta-dato">Peso:</span>
+                            <span class="valor-dato">{{ peleador.peso_kg ~ ' kg' if peleador.peso_kg else 'No disponible' }}</span>
+                        </li>
+                        <li>
+                            <span class="etiqueta-dato">Guardia:</span>
+                            <span class="valor-dato">{{ peleador.guardia or 'No disponible' }}</span>
+                        </li>
+                    </ul>
+
+                    <div class="acciones-tarjeta">
+                        <a href="{{ url_for('ver_peleador', peleador_id=peleador.id) }}" class="boton boton-detalles">
+                            Ver ficha completa
+                        </a>
+                        <a href="{{ url_for('comparar_peleadores', p1=peleador.id) }}" class="boton boton-comparar-mini" title="Comparar este peleador">
+                            Comparar
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        <!-- Controles de Paginación -->
+        {% if total_paginas > 1 %}
+            <nav class="paginacion" aria-label="Navegación de páginas">
+                {% if pagina > 1 %}
+                    <a href="{{ url_for('inicio', pagina=pagina-1, busqueda=termino_busqueda, categoria=categoria_seleccionada) }}" class="boton boton-paginacion">&laquo; Anterior</a>
+                {% endif %}
+
+                <span class="indicador-pagina">Página {{ pagina }} de {{ total_paginas }}</span>
+
+                {% if pagina < total_paginas %}
+                    <a href="{{ url_for('inicio', pagina=pagina+1, busqueda=termino_busqueda, categoria=categoria_seleccionada) }}" class="boton boton-paginacion">Siguiente &raquo;</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+
+    {% else %}
+        <div class="tarjeta estado-vacio">
+            <h3>No se encontraron peleadores</h3>
+            <p>Prueba a cambiar los criterios de búsqueda o limpiar los filtros seleccionados.</p>
+            <a href="{{ url_for('inicio') }}" class="boton boton-primario">Ver todos los peleadores</a>
+        </div>
+    {% endif %}
+
+{% endblock %}

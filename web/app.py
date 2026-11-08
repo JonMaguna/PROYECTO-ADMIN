@@ -1,0 +1,208 @@
+import os
+import socket
+from math import ceil
+from flask import Flask, render_template, request, abort
+import psycopg
+
+app = Flask(__name__)
+
+PG_HOST = os.environ.get("PGHOST", "localhost")
+PG_PORT = os.environ.get("PGPORT", "5432")
+PG_DB = os.environ.get("PGDATABASE", "ufc_db")
+PG_USER = os.environ.get("PGUSER", "postgres")
+PG_PASS = os.environ.get("PGPASSWORD", "postgres")
+
+LOGGER_HOST = os.environ.get("LOGGER_HOST", "")
+LOGGER_PORT = int(os.environ.get("LOGGER_PORT", "9000"))
+
+
+def registrar_evento(evento):
+    if not LOGGER_HOST:
+        return
+    try:
+        mensaje = f"[WEB] {evento}\n".encode("utf-8")
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.settimeout(0.5)
+            sock.sendto(mensaje, (LOGGER_HOST, LOGGER_PORT))
+    except Exception:
+        pass
+
+
+def obtener_conexion():
+    if TIPO_DRIVER is None:
+        raise RuntimeError("No se encontró ningún conector de PostgreSQL instalado (psycopg o psycopg2).")
+
+    if TIPO_DRIVER == "psycopg3":
+        return psycopg.connect(
+            host=PG_HOST,
+            port=PG_PORT,
+            dbname=PG_DB,
+            user=PG_USER,
+            password=PG_PASS,
+            row_factory=dict_row
+        )
+    else:
+        return psycopg2.connect(
+            host=PG_HOST,
+            port=PG_PORT,
+            dbname=PG_DB,
+            user=PG_USER,
+            password=PG_PASS,
+            cursor_factory=psycopg2.extras.RealDictCursor
+        )
+
+
+def obtener_categorias(cursor):
+    cursor.execute("""
+        SELECT DISTINCT categoria_peso
+        FROM peleadores
+        WHERE categoria_peso IS NOT NULL AND categoria_peso <> ''
+        ORDER BY categoria_peso ASC
+    """)
+    filas = cursor.fetchall()
+    return [fila["categoria_peso"] for fila in filas]
+
+
+@app.route("/")
+def inicio():
+    termino_busqueda = request.args.get("busqueda", "").strip()
+    categoria_seleccionada = request.args.get("categoria", "").strip()
+
+    try:
+        pagina = int(request.args.get("pagina", 1))
+        if pagina < 1:
+            pagina = 1
+    except ValueError:
+        pagina = 1
+
+    limite = 18
+    desplazamiento = (pagina - 1) * limite
+
+    peleadores = []
+    total_peleadores = 0
+    total_paginas = 1
+    categorias = []
+    error_bd = None
+
+    try:
+        with obtener_conexion() as conexion:
+            with conexion.cursor() as cursor:
+                categorias = obtener_categorias(cursor)
+
+                condiciones = []
+                parametros = []
+
+                if termino_busqueda:
+                    condiciones.append("nombre ILIKE %s")
+                    parametros.append(f"%{termino_busqueda}%")
+
+                if categoria_seleccionada:
+                    condiciones.append("categoria_peso = %s")
+                    parametros.append(categoria_seleccionada)
+
+                clausula_where = ""
+                if condiciones:
+                    clausula_where = "WHERE " + " AND ".join(condiciones)
+
+                consulta_conteo = f"SELECT COUNT(*) AS total FROM peleadores {clausula_where}"
+                cursor.execute(consulta_conteo, parametros)
+                resultado_conteo = cursor.fetchone()
+                total_peleadores = resultado_conteo["total"] if resultado_conteo else 0
+                total_paginas = max(1, ceil(total_peleadores / limite))
+
+                consulta_datos = f"""
+                    SELECT id, nombre, categoria_peso, victorias, derrotas, empates,
+                           altura_cm, peso_kg, alcance_cm, guardia
+                    FROM peleadores
+                    {clausula_where}
+                    ORDER BY victorias DESC, nombre ASC
+                    LIMIT %s OFFSET %s
+                """
+                cursor.execute(consulta_datos, parametros + [limite, desplazamiento])
+                peleadores = cursor.fetchall()
+
+        if termino_busqueda or categoria_seleccionada:
+            registrar_evento(f"Búsqueda: texto='{termino_busqueda}', cat='{categoria_seleccionada}', resultados={total_peleadores}")
+
+    except Exception as e:
+        error_bd = f"No se pudo conectar con la base de datos PostgreSQL: {e}"
+
+    return render_template(
+        "index.html",
+        peleadores=peleadores,
+        categorias=categorias,
+        termino_busqueda=termino_busqueda,
+        categoria_seleccionada=categoria_seleccionada,
+        pagina=pagina,
+        total_paginas=total_paginas,
+        total_peleadores=total_peleadores,
+        error_bd=error_bd
+    )
+
+
+@app.route("/peleador/<int:peleador_id>")
+def ver_peleador(peleador_id):
+    error_bd = None
+    peleador = None
+
+    try:
+        with obtener_conexion() as conexion:
+            with conexion.cursor() as cursor:
+                cursor.execute("SELECT * FROM peleadores WHERE id = %s", (peleador_id,))
+                peleador = cursor.fetchone()
+                if not peleador:
+                    abort(404)
+
+        registrar_evento(f"Consulta ficha peleador: id={peleador_id}, nombre='{peleador['nombre']}'")
+
+    except Exception as e:
+        if peleador is None and "404" not in str(e):
+            error_bd = f"Error al acceder a los datos del peleador: {e}"
+
+    return render_template("detalle.html", peleador=peleador, error_bd=error_bd)
+
+
+@app.route("/comparar")
+def comparar_peleadores():
+    id_peleador1 = request.args.get("p1", "").strip()
+    id_peleador2 = request.args.get("p2", "").strip()
+
+    lista_peleadores = []
+    peleador1 = None
+    peleador2 = None
+    error_bd = None
+
+    try:
+        with obtener_conexion() as conexion:
+            with conexion.cursor() as cursor:
+                cursor.execute("SELECT id, nombre, categoria_peso FROM peleadores ORDER BY nombre ASC")
+                lista_peleadores = cursor.fetchall()
+
+                if id_peleador1.isdigit():
+                    cursor.execute("SELECT * FROM peleadores WHERE id = %s", (int(id_peleador1),))
+                    peleador1 = cursor.fetchone()
+
+                if id_peleador2.isdigit():
+                    cursor.execute("SELECT * FROM peleadores WHERE id = %s", (int(id_peleador2),))
+                    peleador2 = cursor.fetchone()
+
+        if peleador1 and peleador2:
+            registrar_evento(f"Comparación: '{peleador1['nombre']}' vs '{peleador2['nombre']}'")
+
+    except Exception as e:
+        error_bd = f"Error al consultar datos para la comparación: {e}"
+
+    return render_template(
+        "comparar.html",
+        lista_peleadores=lista_peleadores,
+        peleador1=peleador1,
+        peleador2=peleador2,
+        id_p1=id_peleador1,
+        id_p2=id_peleador2,
+        error_bd=error_bd
+    )
+
+
+if __name__ == "__main__":
+    puerto = int(os.environ.get("PUERTO", "5000"))
+    app.run(host="0.0.0.0", port=puerto, debug=True)

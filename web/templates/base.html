@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}UFC Estadísticas{% endblock %} - Administración de Sistemas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+
+    <!-- Barra de Navegación Superior -->
+    <header class="barra-navegacion">
+        <div class="contenedor contenido-navegacion">
+            <a href="{{ url_for('inicio') }}" class="logotipo">
+                <span class="logo-rojo">UFC</span> ESTADISTICAS
+            </a>
+            <nav class="enlaces-navegacion">
+                <a href="{{ url_for('inicio') }}" class="{% if request.endpoint == 'inicio' %}activo{% endif %}">Peleadores</a>
+                <a href="{{ url_for('comparar_peleadores') }}" class="{% if request.endpoint == 'comparar_peleadores' %}activo{% endif %}">Comparador</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="contenedor principal">
+        {% if error_bd %}
+            <div class="alerta alerta-error">
+                <strong>Aviso de Base de Datos:</strong> {{ error_bd }}
+                <p class="alerta-pista">Asegúrate de que el contenedor de PostgreSQL esté en ejecución y los datos hayan sido cargados con <code>cargar_datos.py</code>.</p>
+            </div>
+        {% endif %}
+
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <!-- Pie de Página -->
+    <footer class="pie-pagina">
+        <div class="contenedor contenido-pie">
+            <p><strong>UFC Stats</strong> - Proyecto Individual de Administración de Sistemas (Curso 2026 / 2027)</p>
+            <p class="pie-subtexto">Datos obtenidos del repositorio público de Kaggle. Desarrollado con Flask y PostgreSQL sobre Docker.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
