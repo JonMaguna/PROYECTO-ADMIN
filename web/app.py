@@ -3,6 +3,7 @@ import socket
 from math import ceil
 from flask import Flask, render_template, request, abort
 import psycopg
+from psycopg.rows import dict_row
 
 app = Flask(__name__)
 
@@ -29,27 +30,14 @@ def registrar_evento(evento):
 
 
 def obtener_conexion():
-    if TIPO_DRIVER is None:
-        raise RuntimeError("No se encontró ningún conector de PostgreSQL instalado (psycopg o psycopg2).")
-
-    if TIPO_DRIVER == "psycopg3":
-        return psycopg.connect(
-            host=PG_HOST,
-            port=PG_PORT,
-            dbname=PG_DB,
-            user=PG_USER,
-            password=PG_PASS,
-            row_factory=dict_row
-        )
-    else:
-        return psycopg2.connect(
-            host=PG_HOST,
-            port=PG_PORT,
-            dbname=PG_DB,
-            user=PG_USER,
-            password=PG_PASS,
-            cursor_factory=psycopg2.extras.RealDictCursor
-        )
+    return psycopg.connect(
+        host=PG_HOST,
+        port=PG_PORT,
+        dbname=PG_DB,
+        user=PG_USER,
+        password=PG_PASS,
+        row_factory=dict_row
+    )
 
 
 def obtener_categorias(cursor):
@@ -204,5 +192,5 @@ def comparar_peleadores():
 
 
 if __name__ == "__main__":
-    puerto = int(os.environ.get("PUERTO", "5000"))
+    puerto = int(os.environ.get("PORT", os.environ.get("PUERTO", "5000")))
     app.run(host="0.0.0.0", port=puerto, debug=True)

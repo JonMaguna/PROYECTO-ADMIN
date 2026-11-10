@@ -24,3 +24,23 @@ Toda la información histórica y los registros de los combates provienen de un 
 
 * [Docker](https://docs.docker.com/engine/install/)
 * [Docker Compose](https://docs.docker.com/compose/)
+
+## Cómo arrancar
+
+1. Clonar el repo y entrar en la carpeta:
+   ```bash
+   git clone https://github.com/JonMaguna/PROYECTO-ADMIN.git
+   cd PROYECTO-ADMIN
+   ```
+
+2. Copiar el archivo de configuración y ajustar las credenciales:
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Levantar los contenedores:
+   ```bash
+   docker compose up --build -d
+   ```
+
+4. Abrir en el navegador: `http://localhost:5000`
