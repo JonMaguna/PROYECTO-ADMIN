@@ -1,5 +1,7 @@
 import json
 import os
+import urllib.request
+import urllib.error
 import socket
 from math import ceil
 from flask import Flask, render_template, request, abort
@@ -32,6 +34,8 @@ PG_PASS = os.environ.get("PGPASSWORD", "postgres")
 
 LOGGER_HOST = os.environ.get("LOGGER_HOST", "")
 LOGGER_PORT = int(os.environ.get("LOGGER_PORT", "9000"))
+STATS_HOST = os.environ.get("STATS_HOST", "stats")
+STATS_PORT = os.environ.get("STATS_PORT", "8080")
 
 
 def registrar_evento(evento):
@@ -212,6 +216,30 @@ def comparar_peleadores():
         id_p1=id_peleador1,
         id_p2=id_peleador2,
         error_bd=error_bd
+    )
+
+
+
+@app.route("/estadisticas")
+def ver_estadisticas():
+    datos_stats = None
+    error_stats = None
+    url = f"http://{STATS_HOST}:{STATS_PORT}/estadisticas/resumen"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "UFC-Web/1.0"})
+        with urllib.request.urlopen(req, timeout=3) as respuesta:
+            if respuesta.status == 200:
+                contenido = respuesta.read().decode("utf-8")
+                datos_stats = json.loads(contenido)
+        registrar_evento("Consulta estadísticas globales al microservicio stats")
+    except Exception as e:
+        error_stats = f"No se pudo comunicar con el microservicio de estadísticas (stats): {e}"
+        registrar_evento(f"Error microservicio stats: {e}")
+
+    return render_template(
+        "estadisticas.html",
+        stats=datos_stats,
+        error_stats=error_stats
     )
 
 

@@ -17,6 +17,7 @@
             <nav class="enlaces-navegacion">
                 <a href="{{ url_for('inicio') }}" class="{% if request.endpoint == 'inicio' %}activo{% endif %}">Peleadores</a>
                 <a href="{{ url_for('comparar_peleadores') }}" class="{% if request.endpoint == 'comparar_peleadores' %}activo{% endif %}">Comparador</a>
+                <a href="{{ url_for('ver_estadisticas') }}" class="{% if request.endpoint == 'ver_estadisticas' %}activo{% endif %}">Estadísticas y Récords</a>
             </nav>
         </div>
     </header>
