@@ -51,12 +51,28 @@
                     <tr>
                         <th class="esquina-roja">
                             <span class="insignia-esquina roja">Esquina Roja</span>
+                            <div class="foto-comparar-contenedor">
+                                <img 
+                                    src="{{ peleador1.foto_url or url_for('static', filename='img/silueta_peleador.svg') }}" 
+                                    alt="{{ peleador1.nombre }}" 
+                                    class="foto-comparar"
+                                    onerror="this.onerror=null; this.src='{{ url_for('static', filename='img/silueta_peleador.svg') }}';"
+                                >
+                            </div>
                             <div class="nombre-comparado">{{ peleador1.nombre }}</div>
                             <span class="categoria-comparada">{{ peleador1.categoria_peso or "Sin categoría" }}</span>
                         </th>
                         <th class="columna-metrica">Estadística</th>
                         <th class="esquina-azul">
                             <span class="insignia-esquina azul">Esquina Azul</span>
+                            <div class="foto-comparar-contenedor">
+                                <img 
+                                    src="{{ peleador2.foto_url or url_for('static', filename='img/silueta_peleador.svg') }}" 
+                                    alt="{{ peleador2.nombre }}" 
+                                    class="foto-comparar"
+                                    onerror="this.onerror=null; this.src='{{ url_for('static', filename='img/silueta_peleador.svg') }}';"
+                                >
+                            </div>
                             <div class="nombre-comparado">{{ peleador2.nombre }}</div>
                             <span class="categoria-comparada">{{ peleador2.categoria_peso or "Sin categoría" }}</span>
                         </th>

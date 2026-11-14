@@ -58,8 +58,19 @@
             {% for peleador in peleadores %}
                 <article class="tarjeta-peleador">
                     <div class="cabecera-tarjeta">
-                        <span class="etiqueta-categoria">{{ peleador.categoria_peso or "Sin categoría" }}</span>
-                        <h2 class="nombre-peleador">{{ peleador.nombre }}</h2>
+                        <div class="foto-tarjeta-contenedor">
+                            <img 
+                                src="{{ peleador.foto_url or url_for('static', filename='img/silueta_peleador.svg') }}" 
+                                alt="{{ peleador.nombre }}" 
+                                class="foto-tarjeta"
+                                loading="lazy"
+                                onerror="this.onerror=null; this.src='{{ url_for('static', filename='img/silueta_peleador.svg') }}';"
+                            >
+                        </div>
+                        <div class="info-cabecera">
+                            <span class="etiqueta-categoria">{{ peleador.categoria_peso or "Sin categoría" }}</span>
+                            <h2 class="nombre-peleador">{{ peleador.nombre }}</h2>
+                        </div>
                     </div>
 
                     <div class="record-peleador">

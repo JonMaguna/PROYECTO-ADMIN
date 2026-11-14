@@ -11,6 +11,14 @@
         <!-- Encabezado de la Ficha del Peleador -->
         <article class="ficha-peleador">
             <header class="encabezado-ficha">
+                <div class="foto-detalle-contenedor">
+                    <img 
+                        src="{{ peleador.foto_url or url_for('static', filename='img/silueta_peleador.svg') }}" 
+                        alt="{{ peleador.nombre }}" 
+                        class="foto-detalle"
+                        onerror="this.onerror=null; this.src='{{ url_for('static', filename='img/silueta_peleador.svg') }}';"
+                    >
+                </div>
                 <div class="etiqueta-categoria destacada">{{ peleador.categoria_peso or "Categoría no asignada" }}</div>
                 <h1 class="nombre-principal">{{ peleador.nombre }}</h1>
                 <p class="datos-cabecera">

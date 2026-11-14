@@ -1,3 +1,4 @@
+import json
 import os
 import socket
 from math import ceil
@@ -6,6 +7,22 @@ import psycopg
 from psycopg.rows import dict_row
 
 app = Flask(__name__)
+
+RUTA_FOTOS = os.path.join(os.path.dirname(__file__), "static", "fotos_peleadores.json")
+FOTOS_PELEADORES = {}
+if os.path.exists(RUTA_FOTOS):
+    try:
+        with open(RUTA_FOTOS, encoding="utf-8") as f:
+            FOTOS_PELEADORES = json.load(f)
+    except Exception:
+        FOTOS_PELEADORES = {}
+
+
+@app.context_processor
+def utilidades():
+    def obtener_foto(nombre):
+        return FOTOS_PELEADORES.get(nombre)
+    return dict(obtener_foto=obtener_foto)
 
 PG_HOST = os.environ.get("PGHOST", "localhost")
 PG_PORT = os.environ.get("PGPORT", "5432")
@@ -108,6 +125,8 @@ def inicio():
                 """
                 cursor.execute(consulta_datos, parametros + [limite, desplazamiento])
                 peleadores = cursor.fetchall()
+                for p in peleadores:
+                    p["foto_url"] = FOTOS_PELEADORES.get(p["nombre"])
 
         if termino_busqueda or categoria_seleccionada:
             registrar_evento(f"Búsqueda: texto='{termino_busqueda}', cat='{categoria_seleccionada}', resultados={total_peleadores}")
@@ -140,6 +159,7 @@ def ver_peleador(peleador_id):
                 peleador = cursor.fetchone()
                 if not peleador:
                     abort(404)
+                peleador["foto_url"] = FOTOS_PELEADORES.get(peleador["nombre"])
 
         registrar_evento(f"Consulta ficha peleador: id={peleador_id}, nombre='{peleador['nombre']}'")
 
@@ -169,10 +189,14 @@ def comparar_peleadores():
                 if id_peleador1.isdigit():
                     cursor.execute("SELECT * FROM peleadores WHERE id = %s", (int(id_peleador1),))
                     peleador1 = cursor.fetchone()
+                    if peleador1:
+                        peleador1["foto_url"] = FOTOS_PELEADORES.get(peleador1["nombre"])
 
                 if id_peleador2.isdigit():
                     cursor.execute("SELECT * FROM peleadores WHERE id = %s", (int(id_peleador2),))
                     peleador2 = cursor.fetchone()
+                    if peleador2:
+                        peleador2["foto_url"] = FOTOS_PELEADORES.get(peleador2["nombre"])
 
         if peleador1 and peleador2:
             registrar_evento(f"Comparación: '{peleador1['nombre']}' vs '{peleador2['nombre']}'")
