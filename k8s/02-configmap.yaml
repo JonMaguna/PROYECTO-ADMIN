@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ufc-config
+data:
+  PGHOST: "db"
+  PGPORT: "5432"
+  LOGGER_HOST: "logger"
+  LOGGER_PORT: "9000"
+  STATS_HOST: "stats"
+  STATS_PORT: "8080"
+  PORT: "5000"

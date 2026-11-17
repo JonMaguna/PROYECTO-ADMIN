@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logger
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      component: logger
+  template:
+    metadata:
+      labels:
+        component: logger
+    spec:
+      containers:
+        - name: logger
+          image: magusote/ufc-logger:latest
+          ports:
+            - containerPort: 9000
+              protocol: UDP
+          env:
+            - name: LOGGER_PORT
+              value: "9000"
+            - name: LOG_FILE
+              value: "/logs/eventos.log"
+          volumeMounts:
+            - name: logs-vol
+              mountPath: /logs
+      volumes:
+        - name: logs-vol
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: logger
+spec:
+  type: ClusterIP
+  ports:
+    - port: 9000
+      targetPort: 9000
+      protocol: UDP
+  selector:
+    component: logger
