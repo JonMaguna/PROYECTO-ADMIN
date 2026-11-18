@@ -827,3 +827,62 @@ body {
         width: 30%;
     }
 }
+
+/* ========================================================
+   SECCION DE PREDICCION DE COMBATES (MICROSERVICIO PREDICTOR)
+   ======================================================== */
+.seccion-prediccion {
+    margin-bottom: 24px;
+    padding: 20px;
+    border-left: 4px solid var(--color-amarillo-aviso);
+}
+
+.resultado-prediccion .texto-ganador {
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+}
+
+.ganador-resaltado.rojo {
+    color: var(--color-rojo-ufc);
+}
+
+.ganador-resaltado.azul {
+    color: var(--color-azul-esquina);
+}
+
+.barra-probabilidad {
+    display: flex;
+    height: 32px;
+    border-radius: var(--radio-borde);
+    overflow: hidden;
+    background-color: var(--color-superficie);
+    margin-bottom: 12px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.segmento-rojo {
+    background-color: var(--color-rojo-ufc);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    padding: 0 10px;
+    transition: width 0.4s ease;
+}
+
+.segmento-azul {
+    background-color: var(--color-azul-esquina);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    padding: 0 10px;
+    transition: width 0.4s ease;
+}
+
+.metodo-prediccion {
+    font-size: 0.95rem;
+    color: var(--color-texto-secundario);
+}
+

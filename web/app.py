@@ -36,6 +36,8 @@ LOGGER_HOST = os.environ.get("LOGGER_HOST", "")
 LOGGER_PORT = int(os.environ.get("LOGGER_PORT", "9000"))
 STATS_HOST = os.environ.get("STATS_HOST", "stats")
 STATS_PORT = os.environ.get("STATS_PORT", "8080")
+PREDICTOR_HOST = os.environ.get("PREDICTOR_HOST", "predictor")
+PREDICTOR_PORT = os.environ.get("PREDICTOR_PORT", "8081")
 
 
 def registrar_evento(evento):
@@ -202,8 +204,23 @@ def comparar_peleadores():
                     if peleador2:
                         peleador2["foto_url"] = FOTOS_PELEADORES.get(peleador2["nombre"])
 
+        prediccion = None
         if peleador1 and peleador2:
             registrar_evento(f"Comparación: '{peleador1['nombre']}' vs '{peleador2['nombre']}'")
+            try:
+                url_pred = f"http://{PREDICTOR_HOST}:{PREDICTOR_PORT}/predecir"
+                cuerpo = json.dumps({"peleador1": peleador1, "peleador2": peleador2}, default=str).encode("utf-8")
+                peticion = urllib.request.Request(
+                    url_pred,
+                    data=cuerpo,
+                    headers={"Content-Type": "application/json", "User-Agent": "UFC-Web/1.0"}
+                )
+                with urllib.request.urlopen(peticion, timeout=2) as resp:
+                    if resp.status == 200:
+                        prediccion = json.loads(resp.read().decode("utf-8"))
+                        registrar_evento(f"Predicción obtenida: {prediccion.get('ganador')}")
+            except Exception:
+                prediccion = None
 
     except Exception as e:
         error_bd = f"Error al consultar datos para la comparación: {e}"
@@ -215,6 +232,7 @@ def comparar_peleadores():
         peleador2=peleador2,
         id_p1=id_peleador1,
         id_p2=id_peleador2,
+        prediccion=prediccion,
         error_bd=error_bd
     )
 

@@ -45,6 +45,29 @@
 
     <!-- Tabla Comparativa Cara a Cara -->
     {% if peleador1 and peleador2 %}
+        {% if prediccion %}
+        <section class="tarjeta seccion-prediccion">
+            <h2 style="font-size: 1.2rem; margin-bottom: 12px; font-weight: 700;">Simulación del Combate (microservicio <code>ufc-predictor</code>)</h2>
+            <div class="resultado-prediccion">
+                <p class="texto-ganador">
+                    Favorito estimado: 
+                    <strong class="ganador-resaltado {{ 'rojo' if prediccion.esquina_ganadora == 'roja' else 'azul' }}">
+                        {{ prediccion.ganador }}
+                    </strong>
+                </p>
+                <div class="barra-probabilidad">
+                    <div class="segmento-rojo" style="width: {{ prediccion.prob1 }}%;">
+                        <span>{{ peleador1.nombre }}: {{ prediccion.prob1 }}%</span>
+                    </div>
+                    <div class="segmento-azul" style="width: {{ prediccion.prob2 }}%;">
+                        <span>{{ peleador2.nombre }}: {{ prediccion.prob2 }}%</span>
+                    </div>
+                </div>
+                <p class="metodo-prediccion">Desenlace previsto: <em>{{ prediccion.metodo }}</em></p>
+            </div>
+        </section>
+        {% endif %}
+
         <section class="tarjeta contenedor-tabla-comparativa">
             <table class="tabla-comparativa">
                 <thead>

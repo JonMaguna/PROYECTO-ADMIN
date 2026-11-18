@@ -9,4 +9,6 @@ data:
   LOGGER_PORT: "9000"
   STATS_HOST: "stats"
   STATS_PORT: "8080"
+  PREDICTOR_HOST: "predictor"
+  PREDICTOR_PORT: "8081"
   PORT: "5000"
