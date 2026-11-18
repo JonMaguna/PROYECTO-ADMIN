@@ -1,4 +1,3 @@
--- Esquema e inicializacion de la base de datos UFC
 CREATE TABLE IF NOT EXISTS peleadores (
     id                           SERIAL PRIMARY KEY,
     nombre                       TEXT NOT NULL UNIQUE,

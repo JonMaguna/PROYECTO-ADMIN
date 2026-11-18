@@ -32,7 +32,7 @@ def calcular_puntuacion(peleador):
     if alcance == 0.0:
         alcance = 175.0
 
-    # Puntos por golpeo, lucha, record y alcance
+    
     ptos_golpeo = (golpes_min * 2.0) * (0.5 + prec_golpeo) * (0.5 + def_golpeo)
     ptos_lucha = (derribos * 1.5) * (0.5 + prec_derribos) * (0.5 + def_derribos) + (sumisiones * 2.5)
     ptos_record = (victorias * 0.8) + (porcentaje_victorias * 10.0)

@@ -34,7 +34,7 @@ def obtener_resumen():
     try:
         with obtener_conexion() as conn:
             with conn.cursor() as cur:
-                # 1. Promedios por categoría de peso
+                
                 cur.execute("""
                     SELECT 
                         categoria_peso,
@@ -49,7 +49,7 @@ def obtener_resumen():
                 """)
                 promedios_cat = cur.fetchall()
 
-                # 2. Top 5 peleadores con más volumen de golpeo (mínimo 3 victorias)
+                
                 cur.execute("""
                     SELECT id, nombre, categoria_peso, golpes_por_minuto, precision_golpeo
                     FROM peleadores
@@ -59,7 +59,7 @@ def obtener_resumen():
                 """)
                 top_golpeadores = cur.fetchall()
 
-                # 3. Top 5 peleadores con mejor defensa de derribos (mínimo 5 peleas registradas)
+                
                 cur.execute("""
                     SELECT id, nombre, categoria_peso, defensa_derribos, promedio_derribos
                     FROM peleadores
@@ -69,7 +69,7 @@ def obtener_resumen():
                 """)
                 top_defensa = cur.fetchall()
 
-                # 4. Top 5 con más victorias históricas
+                
                 cur.execute("""
                     SELECT id, nombre, categoria_peso, victorias, derrotas, empates
                     FROM peleadores
@@ -78,7 +78,7 @@ def obtener_resumen():
                 """)
                 top_victorias = cur.fetchall()
 
-                # 5. Totales globales
+                
                 cur.execute("""
                     SELECT 
                         COUNT(*) AS total_luchadores,

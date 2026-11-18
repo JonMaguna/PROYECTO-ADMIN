@@ -72,7 +72,7 @@ def conectar():
     host = os.environ.get("PGHOST", "localhost")
     for intento in range(1, INTENTOS + 1):
         try:
-            return psycopg.connect("")  # "" = usar las variables PG*
+            return psycopg.connect("")  
         except psycopg.OperationalError as error:
             print(f"[{intento}/{INTENTOS}] No puedo conectar con PostgreSQL "
                   f"en '{host}': {error}", flush=True)
